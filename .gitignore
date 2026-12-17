@@ -1,0 +1,9 @@
+# ความลับ: ห้ามขึ้น GitHub
+inc/config.php
+.clasp.json
+.clasprc.json
+.env*
+
+*.log
+.vscode/
+.claude/

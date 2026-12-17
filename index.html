@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- ไม่ส่ง referrer / ไม่ให้ search engine เก็บ / ไม่มี analytics, tracker หรือการโหลดจากเว็บภายนอก (ฟอนต์โฮสต์เอง) -->
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#2B3018" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1F2315" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232B3018'/%3E%3Cpath d='M16 6.5 9 9.3v5.2c0 4.3 2.9 7.9 7 9 4.1-1.1 7-4.7 7-9V9.3z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='m12.8 15.2 2.2 2.2 4.2-4.2' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>กล่องรับฟัง · ส่งเรื่องแบบไม่ระบุตัวตน</title>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="form-page">
+  <div class="demo-ribbon" id="demoRibbon" hidden>โหมดตัวอย่าง · ข้อมูลไม่ถูกส่งจริง</div>
+  <header class="topbar">
+    <div class="topbar-in">
+      <button class="icon-btn" id="backBtn" type="button" aria-label="ย้อนกลับ" hidden></button>
+      <div class="brand">
+        <span class="brand-mark" id="brandMark"></span>
+        <span class="brand-tx"><b id="appName">กล่องรับฟัง</b><small id="appSub">ช่องทางรับเรื่องแบบไม่ระบุตัวตน</small></span>
+      </div>
+      <button class="lock-pill" id="lockPill" type="button" data-action="privacy" aria-haspopup="dialog"></button>
+    </div>
+  </header>
+  <div class="app">
+    <div class="progress" id="progress" hidden aria-hidden="true">
+      <div class="progress-track" id="progressTrack"></div>
+      <span class="progress-text" id="progressText"></span>
+    </div>
+    <main class="screen" id="screen" tabindex="-1"></main>
+    <footer class="actionbar" id="actionbar"></footer>
+  </div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" data-action="closeSheet" hidden></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" hidden></section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p style="padding:20px">กรุณาเปิด JavaScript เพื่อใช้งานแบบฟอร์ม</p></noscript>
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+/*
+ * กล่องรับฟัง — design tokens & base (ใช้ร่วมกันทั้งฝั่งพนักงานและผู้บังคับบัญชา)
+ * ธีม: ทหารม้า — เขียวขี้ม้า (olive drab) · กากี · ทองเหลือง
+ * รูปทรงโค้งมน นุ่มนวล เป็นทางการ · ไอคอนขาวดำ ใช้สีเดียวกับตัวอักษร
+ */
+:root {
+  color-scheme: light dark;
+
+  /* พื้นหลัง / ตัวอักษร */
+  --bg: #ECE9DF;            /* กากีอ่อน */
+  --surface: #FCFBF7;
+  --surface-2: #F3F1E8;
+  --ink: #1D2116;
+  --ink-2: #3B4133;
+  --muted: #6B6F5E;
+  --line: #E0DBCB;
+  --line-strong: #C9C3AD;
+
+  /* แถบหัว */
+  --hq: #2B3018;
+  --hq-2: #363C1F;
+  --hq-ink: #EDEAD9;
+  --hq-muted: #B9B79F;
+
+  /* หลัก: เขียวขี้ม้า */
+  --primary: #4B5320;
+  --primary-strong: #3A4118;
+  --primary-ink: #F7F5EA;
+  --primary-soft: #E6E8D5;
+  --primary-tint: #F0F1E4;
+
+  /* ทองเหลือง (สีเหล่าทหารม้า) — ใช้เป็นจุดเน้น */
+  --brass: #C9A227;
+  --brass-strong: #9C7C14;
+  --brass-soft: #F4ECCF;
+  --focus: rgba(201, 162, 39, .55);
+
+  /* โทนประเภทเรื่อง / สถานะ */
+  --oxblood: #7E2A1E; --oxblood-soft: #F4E4E0;
+  --olive: #4B5320;   --olive-soft: #E6E8D5;
+  --slate: #3E5A6B;   --slate-soft: #E1E9ED;
+  --brasstone: #85661A; --brasstone-soft: #F4ECCF;
+
+  --warn-ink: #6F5200; --warn-bg: #F7F0D7; --warn-line: #E8D9A2;
+  --danger: #8B2E1F;   --danger-bg: #F6E6E2;
+  --ok-ink: #3F4A16;   --ok-bg: #E6E8D5;
+
+  /* รูปทรง */
+  --radius-xl: 24px;
+  --radius-lg: 20px;
+  --radius: 16px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --pill: 999px;
+
+  /* เงา (นุ่ม เป็นชั้น) */
+  --shadow-sm: 0 1px 2px rgba(29, 33, 22, .04), 0 2px 8px -2px rgba(29, 33, 22, .06);
+  --shadow: 0 2px 4px rgba(29, 33, 22, .04), 0 14px 32px -14px rgba(29, 33, 22, .2);
+  --shadow-primary: 0 10px 22px -10px rgba(58, 65, 24, .6);
+  --ring: 0 0 0 4px rgba(201, 162, 39, .22);
+
+  --font-body: "Sarabun", "TH Sarabun New", system-ui, -apple-system, sans-serif;
+  --font-head: "Anuphan", "Sarabun", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121410;
+    --surface: #1A1D15;
+    --surface-2: #21251B;
+    --ink: #EAE7D7;
+    --ink-2: #C9C6B2;
+    --muted: #92947F;
+    --line: #2C3024;
+    --line-strong: #3E4333;
+
+    --hq: #1F2315;
+    --hq-2: #282D1C;
+    --hq-ink: #E5E2D0;
+    --hq-muted: #9C9B86;
+
+    --primary: #A3AE62;
+    --primary-strong: #BCC67D;
+    --primary-ink: #13150D;
+    --primary-soft: #272C19;
+    --primary-tint: #1F2316;
+
+    --brass: #D8B443;
+    --brass-strong: #E6C766;
+    --brass-soft: #33290F;
+    --focus: rgba(216, 180, 67, .6);
+
+    --oxblood: #E09A8D; --oxblood-soft: #3A1E19;
+    --olive: #A3AE62;   --olive-soft: #272C19;
+    --slate: #8FB0C2;   --slate-soft: #1B2A33;
+    --brasstone: #D8B443; --brasstone-soft: #33290F;
+
+    --warn-ink: #E6C766; --warn-bg: #2E2610; --warn-line: #5A4A19;
+    --danger: #F09A8B;   --danger-bg: #3A1C17;
+    --ok-ink: #BCC67D;   --ok-bg: #272C19;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+    --shadow: 0 2px 4px rgba(0, 0, 0, .3), 0 14px 32px -14px rgba(0, 0, 0, .6);
+    --shadow-primary: 0 10px 22px -10px rgba(0, 0, 0, .7);
+    --ring: 0 0 0 4px rgba(216, 180, 67, .2);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17.5px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.3; margin: 0; font-weight: 700; letter-spacing: -.005em; }
+p { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: var(--primary); }
+svg { width: 1.25em; height: 1.25em; flex: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ── tones (ประเภทเรื่อง) ── */
+.tone-oxblood { --tone: var(--oxblood);   --tone-soft: var(--oxblood-soft); }
+.tone-brass   { --tone: var(--brasstone); --tone-soft: var(--brasstone-soft); }
+.tone-olive   { --tone: var(--olive);     --tone-soft: var(--olive-soft); }
+.tone-slate   { --tone: var(--slate);     --tone-soft: var(--slate-soft); }
+
+/* ── buttons ── */
+.btn {
+  appearance: none; border: 0; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+  width: 100%; min-height: 56px; padding: 0 22px; border-radius: var(--radius-md);
+  font-family: var(--font-head); font-weight: 600; font-size: 17.5px; line-height: 1.2;
+  transition: transform .15s var(--ease), background-color .2s, opacity .2s, box-shadow .2s;
+  user-select: none; -webkit-user-select: none;
+}
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn-primary { background: var(--primary); color: var(--primary-ink); box-shadow: var(--shadow-primary); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-strong); }
+.btn-primary:disabled { opacity: .4; box-shadow: none; cursor: not-allowed; }
+.btn-lg { min-height: 60px; font-size: 18.5px; border-radius: var(--radius); }
+.btn-ghost { background: transparent; color: var(--ink-2); min-height: 50px; }
+.btn-ghost:hover { background: rgba(29, 33, 22, .05); }
+.btn-soft { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.btn-outline { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.btn-outline:hover { background: var(--surface-2); }
+.btn-sm { width: auto; min-height: 44px; padding: 0 18px; font-size: 15.5px; border-radius: var(--pill); }
+.btn-danger { background: var(--danger-bg); color: var(--danger); }
+.btn svg { width: 22px; height: 22px; }
+.btn-lg svg { width: 24px; height: 24px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.spinner {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2.5px solid currentColor; border-right-color: transparent;
+  animation: spin .75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
