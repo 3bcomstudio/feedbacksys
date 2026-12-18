@@ -6,4 +6,4 @@
  *
  * ไฟล์นี้เปิดเผยต่อสาธารณะ ห้ามใส่ LINE token, channel secret หรือรหัสลงทะเบียน
  */
-window.APP_API_URL = '';
+window.APP_API_URL = 'https://script.google.com/macros/s/AKfycbxkjw-gfux7rbiG0zX31bl0_F9VFAFRVJtgdZ1zxAjK02qpyuMIVsAnvXmvscE7sJbp/exec';
