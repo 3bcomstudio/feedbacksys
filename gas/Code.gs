@@ -10,6 +10,11 @@
 const APP_NAME = 'กล่องรับฟัง';
 const TIMEZONE = 'Asia/Bangkok';
 
+// หน้ารายละเอียดเรื่องบน GitHub Pages (ปุ่ม "เปิดอ่านรายละเอียด" ในแจ้งเตือน LINE)
+const VIEW_URL = 'https://3bcomstudio.github.io/feedbacksys/view.html';
+const VIEW_LINK_DAYS = 30;   // อายุลิงก์
+const NOTE_MAX = 3000;
+
 // 'instant' = แจ้งทันที | 'batch' = รวบแจ้งทุกชั่วโมง (ปกปิดเวลาที่ส่งได้ดีกว่า)
 const NOTIFY_MODE = 'instant';
 const INCLUDE_PREVIEW = true;
@@ -113,16 +118,17 @@ function doGet() {
 function doPost(e) {
   if (e && e.parameter && e.parameter.k !== undefined) return handleWebhook_(e);
   try {
-    return json_(handleSubmit_(e));
+    let input;
+    try { input = JSON.parse(e.postData.contents); } catch (_) { input = null; }
+    if (input && (input.action === 'view' || input.action === 'update')) return json_(handleView_(input));
+    return json_(handleSubmit_(input));
   } catch (err) {
-    console.error('submit: ' + err.message);   // ไม่ log เนื้อหาเรื่อง
+    console.error('doPost: ' + err.message);   // ไม่ log เนื้อหาเรื่อง
     return json_({ ok: false, error: 'ระบบขัดข้องชั่วคราว กรุณาลองใหม่อีกครั้ง' });
   }
 }
 
-function handleSubmit_(e) {
-  let input;
-  try { input = JSON.parse(e.postData.contents); } catch (_) { input = null; }
+function handleSubmit_(input) {
   if (!input || typeof input !== 'object') return { ok: false, error: 'รูปแบบข้อมูลไม่ถูกต้อง' };
 
   // กับดักบอท: ตอบเหมือนสำเร็จ แต่ไม่บันทึก
@@ -177,7 +183,7 @@ function notifyPending() {
     .filter((r) => r[6] === 'ยัง')
     // โหมดทันที: เว้นเรื่องของชั่วโมงนี้ไว้ เพราะอาจกำลังแจ้งอยู่ (กันแจ้งซ้ำ)
     .filter((r) => NOTIFY_MODE !== 'instant' || hourText_(r[1]) !== thisHour)
-    .map((r) => ({ id: r[0], type: byLabel[r[2]] || { label: r[2], noun: r[2], color: '#4B5320' }, message: String(r[3]) }));
+    .map((r) => ({ id: Number(r[0]), type: byLabel[r[2]] || { label: r[2], noun: r[2], color: '#4B5320' }, message: String(r[3]) }));
   if (!items.length) return;
   const message = items.length === 1 ? flexOne_(items[0]) : flexDigest_(items);
   if (lineSendToAll_([message])) markNotified_(items.map((i) => i.id));
@@ -188,8 +194,122 @@ function markNotified_(ids) {
   const sh = sheet_(SHEET_FEEDBACK);
   const all = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getValues();
   all.forEach((r, i) => {
-    if (ids.indexOf(r[0]) !== -1) sh.getRange(i + 2, COL_NOTIFIED).setValue('แล้ว');
+    if (ids.indexOf(Number(r[0])) !== -1) sh.getRange(i + 2, COL_NOTIFIED).setValue('แล้ว');
   });
+}
+
+/* ───────────── หน้ารายละเอียดเรื่อง (view.html) ───────────── */
+
+/**
+ * ลิงก์ลงลายเซ็น HMAC: เปิดได้เฉพาะเรื่องที่ระบุในลิงก์ และหมดอายุตาม VIEW_LINK_DAYS
+ * ค่าทั้งหมดอยู่หลัง # จึงไม่ถูกส่งไปที่ GitHub
+ */
+function viewLink_(ids) {
+  const i = ids.join(',');
+  const e = Math.floor(Date.now() / 1000) + VIEW_LINK_DAYS * 86400;
+  return VIEW_URL + '#i=' + i + '&e=' + e + '&s=' + viewSig_(i, e);
+}
+
+function viewSig_(i, e) {
+  const raw = Utilities.computeHmacSha256Signature('i=' + i + '&e=' + e, viewKey_());
+  return Utilities.base64EncodeWebSafe(raw).replace(/=+$/, '').slice(0, 32);
+}
+
+function viewKey_() {
+  const p = props_();
+  let key = p.getProperty('VIEW_KEY');
+  if (key) return key;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    key = p.getProperty('VIEW_KEY');
+    if (!key) {
+      key = randomKey_(48);
+      p.setProperty('VIEW_KEY', key);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return key;
+}
+
+function handleView_(input) {
+  const i = String(input.i || '');
+  const e = Number(input.e);
+  if (!/^\d+(,\d+){0,99}$/.test(i) || !(e > 0) || !safeEqual_(String(input.s || ''), viewSig_(i, e))) {
+    return { ok: false, code: 'denied', error: 'ไม่มีสิทธิ์เข้าถึง' };
+  }
+  if (Date.now() / 1000 > e) return { ok: false, code: 'expired', error: 'ลิงก์หมดอายุแล้ว' };
+  const ids = i.split(',').map(Number);
+
+  if (input.action === 'view') {
+    const rows = findRows_(ids);
+    return {
+      ok: true,
+      expires: e,
+      sheetUrl: 'https://docs.google.com/spreadsheets/d/' + props_().getProperty('SHEET_ID') + '/edit',
+      items: ids.filter((id) => rows[id]).map((id) => rowItem_(rows[id].values)),
+    };
+  }
+
+  // update: แก้ได้เฉพาะเรื่องที่อยู่ในลิงก์
+  const id = Number(input.id);
+  if (ids.indexOf(id) === -1) return { ok: false, code: 'denied', error: 'ไม่มีสิทธิ์แก้ไขเรื่องนี้' };
+  const hasStatus = input.status !== undefined;
+  const hasNote = input.note !== undefined;
+  if (hasStatus && STATUSES.indexOf(input.status) === -1) return { ok: false, error: 'สถานะไม่ถูกต้อง' };
+  const note = hasNote ? cleanText_(input.note) : '';
+  if (Array.from(note).length > NOTE_MAX) return { ok: false, error: 'บันทึกยาวเกิน ' + NOTE_MAX + ' ตัวอักษร' };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const row = findRows_([id])[id];
+    if (!row) return { ok: false, error: 'ไม่พบเรื่องนี้ อาจถูกลบออกจาก Sheet แล้ว' };
+    const sh = sheet_(SHEET_FEEDBACK);
+    const v = row.values;
+    if (hasStatus) v[4] = input.status;
+    if (hasNote) {
+      // บันทึกครั้งแรกขณะสถานะยัง "ใหม่" → ปรับเป็น "กำลังดำเนินการ" ให้อัตโนมัติ
+      if (note && !hasStatus && v[4] === STATUSES[0]) v[4] = STATUSES[1];
+      v[5] = note;
+    }
+    sh.getRange(row.row, 5, 1, 2).setValues([[v[4], v[5] ? "'" + v[5] : '']]);
+    return { ok: true, item: rowItem_(v) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** { id: { row, values } } ค้นจากเลขที่ เพราะแถวอาจถูกเรียงหรือลบ */
+function findRows_(ids) {
+  const sh = sheet_(SHEET_FEEDBACK);
+  const out = {};
+  if (sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, COL_NOTIFIED).getValues().forEach((v, idx) => {
+    const id = Number(v[0]);
+    if (ids.indexOf(id) !== -1 && !out[id]) out[id] = { row: idx + 2, values: v };
+  });
+  return out;
+}
+
+function rowItem_(v) {
+  const key = Object.keys(TYPES).filter((k) => TYPES[k].label === v[2])[0] || '';
+  return {
+    id: Number(v[0]),
+    hour: hourText_(v[1]),
+    type: key,
+    message: String(v[3]),
+    status: String(v[4] || STATUSES[0]),
+    note: String(v[5] || ''),
+  };
+}
+
+function safeEqual_(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let k = 0; k < a.length; k++) diff |= a.charCodeAt(k) ^ b.charCodeAt(k);
+  return diff === 0;
 }
 
 /* ───────────── LINE webhook: ลงทะเบียนผู้รับแจ้งเตือนเท่านั้น ───────────── */
@@ -294,7 +414,7 @@ function lineSendToAll_(messages) {
   return ok;
 }
 
-function flexBubble_(title, color, contents) {
+function flexBubble_(title, color, contents, ids) {
   return {
     type: 'flex',
     altText: title + ' (ไม่ระบุตัวตน)',
@@ -315,8 +435,7 @@ function flexBubble_(title, color, contents) {
         type: 'box', layout: 'vertical', paddingAll: '12px',
         contents: [{
           type: 'button', style: 'primary', color: color, height: 'sm',
-          // เปิดนอก LINE เพื่อใช้บัญชี Google ที่ล็อกอินไว้ในเครื่อง
-          action: { type: 'uri', label: 'เปิดอ่านรายละเอียด', uri: 'https://docs.google.com/spreadsheets/d/' + props_().getProperty('SHEET_ID') + '/edit?openExternalBrowser=1' },
+          action: { type: 'uri', label: ids.length > 1 ? 'เปิดดูทั้งหมด' : 'เปิดอ่านรายละเอียด', uri: viewLink_(ids) },
         }],
       },
     },
@@ -328,7 +447,7 @@ function flexOne_(item) {
   return flexBubble_('มี' + item.type.noun + 'ใหม่', item.type.color, [
     { type: 'text', text: 'เรื่อง #' + item.id, size: 'xs', color: '#8A8F8D' },
     { type: 'text', text: text, size: 'sm', wrap: true, color: '#3C4744' },
-  ]);
+  ], [item.id]);
 }
 
 function flexDigest_(items) {
@@ -337,7 +456,7 @@ function flexDigest_(items) {
     text: '#' + i.id + ' ' + i.type.label + (INCLUDE_PREVIEW ? ' · ' + preview_(i.message, 40) : ''),
   }));
   if (items.length > 6) lines.push({ type: 'text', text: 'และอีก ' + (items.length - 6) + ' รายการ', size: 'sm', color: '#8A8F8D' });
-  return flexBubble_('มีเรื่องใหม่ ' + items.length + ' รายการ', '#2B3018', lines);
+  return flexBubble_('มีเรื่องใหม่ ' + items.length + ' รายการ', '#2B3018', lines, items.slice(0, 100).map((i) => i.id));
 }
 
 /* ───────────── ตัวช่วย ───────────── */
