@@ -508,14 +508,12 @@ body.form-page { display: flex; flex-direction: column; min-height: 100vh; min-h
   background: repeating-linear-gradient(135deg, rgba(255,255,255,.018) 0 1px, transparent 1px 7px); }
 .splash-card { position: relative; width: min(420px, 100%); text-align: center; }
 
-.splash-stage { position: relative; width: min(340px, 86vw); margin: 0 auto 6px; aspect-ratio: 10 / 9; }
+.splash-stage { position: relative; width: min(300px, 76vw); margin: 0 auto 4px; aspect-ratio: 10 / 11; }
 .splash-stage img { position: relative; z-index: 2; display: block; width: 100%; height: 100%;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 98%); mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
   filter: drop-shadow(0 0 1px rgba(255, 236, 190, .55)) drop-shadow(0 18px 24px rgba(0, 0, 0, .45)); }
 .splash-glow { position: absolute; z-index: 0; left: 50%; top: 46%; width: 112%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
   background: radial-gradient(circle, rgba(236, 205, 120, .30) 0%, rgba(236, 205, 120, .10) 40%, transparent 68%); }
-.splash-ring { position: absolute; z-index: 1; left: 50%; bottom: 2.5%; width: 84%; height: 16%; translate: -50% 0; border-radius: 50%;
-  border: 1.5px solid rgba(230, 199, 102, .55); box-shadow: 0 0 24px rgba(230, 199, 102, .25), inset 0 0 18px rgba(230, 199, 102, .18);
-  background: radial-gradient(closest-side, rgba(230, 199, 102, .16), transparent); }
 
 .splash-crest { display: inline-flex; align-items: center; gap: 12px; margin: 0; font: 600 12.5px/1 var(--font-head); letter-spacing: .22em; color: #D8B443; }
 .splash-crest::before, .splash-crest::after { content: ""; width: 28px; height: 1px; background: linear-gradient(90deg, transparent, #D8B443); }
@@ -543,12 +541,11 @@ body.form-page { display: flex; flex-direction: column; min-height: 100vh; min-h
 .splash-sound:focus-visible, .splash-enter:focus-visible { outline: 3px solid #D8B443; outline-offset: 3px; }
 .splash.out { opacity: 0; transform: scale(1.03); transition: opacity .45s var(--ease), transform .45s var(--ease); pointer-events: none; }
 
-@media (max-height: 640px) { .splash-stage { width: min(250px, 70vw); } .splash-title { font-size: 32px; } .splash-sub { margin-bottom: 20px; } }
+@media (max-height: 700px) { .splash-stage { width: min(220px, 60vw); } .splash-title { font-size: 32px; } .splash-sub { margin-bottom: 20px; } }
 @media (prefers-reduced-motion: no-preference) {
   .splash:not(.out) .splash-stage img { animation: sp-rise .9s var(--ease) both; }
   .splash:not(.out) .splash-glow { animation: sp-glow 4s ease-in-out infinite, em-fade 1.2s ease both; }
-  .splash:not(.out) .splash-ring { animation: sp-ring .9s .15s var(--ease) both; }
-  .splash:not(.out) .splash-crest { animation: in-fade .7s .35s var(--ease) both; }
+  .splash:not(.out)   .splash:not(.out) .splash-crest { animation: in-fade .7s .35s var(--ease) both; }
   .splash:not(.out) .splash-title { animation: in-fade .7s .45s var(--ease) both; }
   .splash:not(.out) .splash-sub { animation: in-fade .7s .55s var(--ease) both; }
   .splash:not(.out) .splash-enter { animation: in-fade .7s .7s var(--ease) both; }
