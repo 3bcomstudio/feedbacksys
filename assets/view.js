@@ -53,7 +53,7 @@
   /* ───────── สถานะของหน้า ───────── */
   const q = new URLSearchParams(location.hash.slice(1));
   const AUTH = { i: q.get('i') || '', e: q.get('e') || '', s: q.get('s') || '' };
-  const S = { items: [], sheetUrl: '', expires: 0, openId: null, busy: false };
+  const S = { items: [], expires: 0, openId: null, busy: false };
 
   let toastTimer;
   function toast(msg, kind = 'ok') {
@@ -112,7 +112,7 @@
     $('#foot').innerHTML = `
       <span>${svg('lock')} ผู้ส่งไม่ระบุตัวตน · ระบบไม่มีข้อมูลที่ใช้ตรวจสอบย้อนกลับได้</span>
       ${exp ? `<span>ลิงก์นี้ใช้ได้ถึง ${esc(thaiDate(exp.getFullYear(), exp.getMonth() + 1, exp.getDate()))} · ห้ามส่งต่อ</span>` : ''}
-      ${S.sheetUrl ? `<a href="${esc(S.sheetUrl)}" target="_blank" rel="noopener noreferrer">${svg('sheet')} เปิดตารางทั้งหมดใน Google Sheet</a>` : ''}`;
+      `;
   }
 
   function renderList() {
@@ -275,13 +275,13 @@
     try {
       const r = await call({ action: 'view' });
       if (!r.ok) {
-        if (r.code === 'expired') return state('clock', 'ลิงก์หมดอายุแล้ว', 'ลิงก์มีอายุ 30 วัน โปรดเปิดเรื่องนี้จาก Google Sheet');
+        if (r.code === 'expired') return state('clock', 'ลิงก์หมดอายุแล้ว', 'ลิงก์มีอายุ 30 วันนับจากวันที่แจ้งเตือน');
         if (r.code === 'denied') return state('lock', 'ไม่มีสิทธิ์เข้าถึง', 'ลิงก์ไม่ถูกต้องหรือถูกแก้ไข โปรดเปิดจากแจ้งเตือน LINE อีกครั้ง');
         return state('alert', 'ไม่สามารถแสดงข้อมูลได้', r.error || 'โปรดลองใหม่อีกครั้ง', true);
       }
-      Object.assign(S, { items: r.items || [], sheetUrl: r.sheetUrl || '', expires: r.expires || 0 });
+      Object.assign(S, { items: r.items || [], expires: r.expires || 0 });
       footer();
-      if (!S.items.length) return state('note', 'ไม่พบเรื่องนี้', 'เรื่องอาจถูกลบออกจาก Google Sheet แล้ว');
+      if (!S.items.length) return state('note', 'ไม่พบเรื่องนี้', 'เรื่องอาจถูกลบออกจากระบบแล้ว');
       const want = Number(history.state && history.state.id);
       if (S.items.length === 1) renderDetail(S.items[0]);
       else if (want) show(want, false);
