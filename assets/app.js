@@ -49,6 +49,7 @@
     back: '<path d="m15 18-6-6 6-6"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
     shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6L12 3z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     userX: '<circle cx="9" cy="8" r="4"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><path d="m17 8.5 4.5 4.5M21.5 8.5 17 13"/>',
     phoneOff: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/><path d="M3 3l18 18"/>',
     message: '<path d="M20 15.5a2 2 0 0 1-2 2H8.5L4 21V5.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 12.5h5"/>',
@@ -179,28 +180,7 @@
   const A = {};
   const B = {};
 
-  const CERT = () => `
-    <section class="cert" aria-labelledby="certTitle">
-      <header class="cert-head">
-        <span class="cert-seal">${svg('shield')}</span>
-        <div><h2 id="certTitle">คำรับรองการคุ้มครองตัวตน</h2><p>ข้อมูลที่ระบบได้รับเมื่อท่านส่งเรื่อง</p></div>
-      </header>
-      <div class="cert-cols">
-        <div class="cert-col cert-yes">
-          <h3>ระบบบันทึก</h3>
-          <ul>${['ประเภทเรื่อง', 'ข้อความที่ท่านพิมพ์', 'ช่วงเวลาแบบรายชั่วโมง'].map((x) => `<li>${svg('check')}<span>${x}</span></li>`).join('')}</ul>
-        </div>
-        <div class="cert-col cert-no">
-          <h3>ระบบไม่บันทึก</h3>
-          <ul>${['ชื่อ-นามสกุล', 'บัญชีและรูปโปรไฟล์ LINE', 'หมายเลขโทรศัพท์', 'หมายเลข IP และข้อมูลอุปกรณ์'].map((x) => `<li>${svg('x')}<span>${x}</span></li>`).join('')}</ul>
-        </div>
-      </div>
-      <footer class="cert-foot">
-        <span>${svg('userX')} ไม่ต้องเข้าสู่ระบบ</span>
-        <span>${svg('eyeOff')} ไม่ใช้คุกกี้</span>
-        <span>${svg('hash')} ไม่มีเลขติดตาม</span>
-      </footer>
-    </section>`;
+  const NOT_RECORDED = ['ชื่อ-นามสกุล', 'บัญชีและรูปโปรไฟล์ LINE', 'หมายเลขโทรศัพท์', 'หมายเลข IP และข้อมูลอุปกรณ์'];
 
   V.welcome = () => `
     <section class="welcome">
@@ -208,15 +188,8 @@
         ${HERO}
         <span class="kicker">ช่องทางรับเรื่องอย่างเป็นทางการ${M.orgName ? ' · ' + esc(M.orgName) : ''}</span>
         <h1 class="h1" tabindex="-1"><span class="nw">แจ้งเรื่องร้องเรียน</span> <span class="nw">และข้อเสนอแนะ</span><br><span class="hl nw">โดยไม่ต้องระบุตัวตน</span></h1>
-        <p class="lead">เรื่องของท่านจะส่งถึงผู้บังคับบัญชาโดยตรง ระบบไม่บันทึกชื่อ บัญชี LINE หรือข้อมูลใดที่ระบุตัวผู้ส่งได้</p>
+        <p class="lead">เรื่องของท่านจะส่งถึงผู้บังคับบัญชาโดยตรง</p>
       </div>
-      ${CERT()}
-      <ol class="flow" aria-label="ขั้นตอนการแจ้งเรื่อง">
-        <li><b>1</b><span>เลือกประเภทเรื่อง</span></li>
-        <li><b>2</b><span>ระบุรายละเอียด</span></li>
-        <li><b>3</b><span>ตรวจสอบและยืนยัน</span></li>
-      </ol>
-      <button type="button" class="linkish" data-action="privacy">${svg('info')} รายละเอียดการคุ้มครองตัวตน</button>
     </section>`;
   A.welcome = () => `
     <button type="button" class="btn btn-primary btn-lg" data-action="start">เริ่มแจ้งเรื่อง ${svg('arrow')}</button>
@@ -393,39 +366,14 @@
 
   /* ───────────────── privacy sheet ───────────────── */
   function sheetHTML() {
-    const faq = [
-      ['ผู้บังคับบัญชาทราบหรือไม่ว่าผู้ใดเป็นผู้ส่ง',
-        'ไม่ทราบ ระบบไม่ได้รับข้อมูลผู้ส่งตั้งแต่ต้น แม้แต่ผู้ดูแลระบบก็ตรวจสอบไม่ได้ เนื่องจากข้อมูลดังกล่าวไม่เคยถูกบันทึก'],
-      ['การเปิดผ่าน LINE จะส่งชื่อของท่านไปด้วยหรือไม่',
-        'ไม่ส่ง LINE เป็นเพียงช่องทางเปิดหน้าเว็บนี้ ระบบไม่ใช้ LINE Login และไม่ขอสิทธิ์เข้าถึงโปรไฟล์ จึงไม่ได้รับข้อมูลบัญชี LINE ของท่าน'],
-      ['เวลาที่ส่งใช้ระบุตัวผู้ส่งได้หรือไม่',
-        M.notifyMode === 'batch'
-          ? 'ระบบบันทึกเวลาแบบรายชั่วโมง (เช่น 09:00–10:00 น.) และส่งแจ้งเตือนเป็นรอบ เวลาที่แจ้งจึงไม่ตรงกับเวลาที่ท่านส่ง'
-          : REMOTE
-            ? 'ระบบบันทึกเวลาแบบรายชั่วโมง (เช่น 09:00–10:00 น.) แต่แจ้งเตือนส่งทันที ผู้บังคับบัญชาจึงอาจทราบเวลาที่มีเรื่องเข้ามา หากกังวล ควรส่งในช่วงเวลาที่ไม่มีผู้สังเกตการใช้โทรศัพท์ของท่าน'
-            : 'ระบบบันทึกเวลาแบบรายชั่วโมงเท่านั้น (เช่น 09:00–10:00 น.) ไม่บันทึกนาทีหรือวินาที'],
-      ['ส่งแล้วแก้ไขหรือติดตามเรื่องได้หรือไม่',
-        'ไม่ได้ เนื่องจากระบบไม่มีข้อมูลที่เชื่อมโยงถึงตัวท่าน หากมีข้อมูลเพิ่มเติม โปรดส่งเป็นเรื่องใหม่'],
-      ...(REMOTE ? [['ผู้ให้บริการภายนอกเห็นข้อมูลใดบ้าง',
-        'หน้าเว็บนี้ให้บริการผ่าน GitHub และจัดเก็บข้อมูลใน Google Sheet ผู้ให้บริการทั้งสองอาจบันทึกหมายเลข IP ตามปกติของระบบอินเทอร์เน็ต แต่ระบบนี้และผู้บังคับบัญชาไม่ได้รับและไม่เห็นข้อมูลดังกล่าว']] : []),
-      ...(SOURCE ? [['ตรวจสอบได้อย่างไรว่าระบบไม่บันทึกชื่อ',
-        'ซอร์สโค้ดของระบบเปิดเผยต่อสาธารณะ ผู้มีความรู้ด้านเทคนิคตรวจสอบได้ว่าแบบฟอร์มส่งเพียงประเภทเรื่องและข้อความเท่านั้น', '', SOURCE]] : []),
-      ['ส่งเรื่องทางแชท LINE ได้หรือไม่',
-        'ไม่แนะนำ การพิมพ์ในแชทของบัญชี LINE ทางการ ผู้ดูแลบัญชีจะเห็นชื่อของท่าน โปรดส่งผ่านแบบฟอร์มนี้เท่านั้น', 'warn'],
-      ['ข้อควรระวังสำหรับผู้ส่ง',
-        'ระบบปกปิดตัวตนให้แล้ว แต่เนื้อหาที่เขียนอาจบ่งชี้ตัวผู้ส่งได้ เช่น ชื่อ หมายเลขโทรศัพท์ หรือเหตุการณ์ที่มีเพียงท่านที่ทราบ หากต้องการความปลอดภัยสูงสุด ควรใช้อินเทอร์เน็ตมือถือแทน Wi-Fi ของหน่วยงาน', 'warn'],
-    ];
     return `
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <div class="sheet-ic">${svg('shield')}</div>
-        <h2 id="sheetTitle">การคุ้มครองตัวตนผู้ส่ง</h2>
+        <div class="sheet-ic">${svg('user')}</div>
+        <h2 id="sheetTitle">ระบบไม่บันทึก</h2>
         <button type="button" class="icon-btn" data-action="closeSheet" aria-label="ปิด">${svg('x')}</button>
       </div>
-      <p class="sheet-lead">ระบบออกแบบให้ <b>ไม่สามารถระบุตัวผู้ส่งได้ตั้งแต่ต้น</b> มิใช่เพียงการซ่อนชื่อ</p>
-      <div class="faq">
-        ${faq.map(([q, a, cls, link], i) => `<details class="${cls || ''}" ${i === 0 ? 'open' : ''}><summary>${esc(q)}</summary><p>${esc(a)}${link ? `<br><a class="src-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${svg('code')} เปิดดูซอร์สโค้ด</a>` : ''}</p></details>`).join('')}
-      </div>
+      <ul class="nolist">${NOT_RECORDED.map((x) => `<li>${svg('x')}<span>${x}</span></li>`).join('')}</ul>
       <button type="button" class="btn btn-primary" data-action="closeSheet">รับทราบ</button>`;
   }
 
@@ -649,7 +597,7 @@
 
   $('#backBtn').innerHTML = svg('back');
   $('#brandMark').innerHTML = svg('shield');
-  $('#lockPill').innerHTML = `${svg('lock')} ไม่ระบุตัวตน`;
+  $('#lockPill').innerHTML = `${svg('user')} ไม่ระบุตัวตน`;
   $('#demoRibbon').hidden = !DEMO;
   applyBrand();
 

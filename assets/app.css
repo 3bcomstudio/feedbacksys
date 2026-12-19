@@ -401,52 +401,11 @@ body.form-page { display: flex; flex-direction: column; min-height: 100vh; min-h
 .em-shield { fill: none; stroke: var(--hq-ink); stroke-width: 1.5; stroke-linejoin: round; }
 .em-check { fill: none; stroke: var(--brass); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* คำรับรองการคุ้มครองตัวตน */
-.cert {
-  margin-top: 24px; border-radius: var(--radius-xl); overflow: hidden;
-  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
-}
-.cert-head { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--hq); color: var(--hq-ink); position: relative; }
-.cert-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brass); }
-.cert-seal {
-  width: 44px; height: 44px; flex: none; border-radius: 50%;
-  display: grid; place-items: center; border: 1.5px solid var(--brass); color: var(--brass);
-}
-.cert-seal svg { width: 24px; height: 24px; }
-.cert-head h2 { font-size: 18px; color: #fff; }
-@media (prefers-color-scheme: dark) { .cert-head h2 { color: var(--hq-ink); } }
-.cert-head p { font-size: 13.5px; color: var(--hq-muted); margin-top: 1px; }
-.cert-cols { display: grid; grid-template-columns: 1fr 1fr; }
-.cert-col { padding: 16px 14px 14px 18px; }
-.cert-col + .cert-col { border-left: 1px solid var(--line); padding-left: 16px; }
-.cert-col h3 { font-size: 14px; letter-spacing: .02em; margin-bottom: 8px; }
-.cert-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-.cert-col li { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; }
-.cert-col li svg { width: 18px; height: 18px; margin-top: 2px; flex: none; stroke-width: 2.8; padding: 2px; border-radius: 50%; box-sizing: content-box; }
-.cert-yes h3 { color: var(--ink-2); }
-.cert-yes li svg { color: var(--ink-2); background: var(--surface-2); }
-.cert-no { background: var(--primary-tint); }
-.cert-no h3 { color: var(--primary-strong); }
-.cert-no li { font-weight: 600; color: var(--ink); }
-.cert-no li svg { color: var(--primary-ink); background: var(--primary); }
-.cert-foot {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px;
-  padding: 12px 14px; border-top: 1px solid var(--line); background: var(--surface-2);
-  font-size: 13.5px; font-weight: 600; color: var(--ink-2);
-}
-.cert-foot span { display: inline-flex; align-items: center; gap: 6px; }
-.cert-foot svg { width: 17px; height: 17px; color: var(--ink); }
-
-/* ขั้นตอนการแจ้งเรื่อง */
-.flow { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; counter-reset: none; }
-.flow li { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); position: relative; }
-.flow li + li::before { content: ""; position: absolute; top: 15px; right: calc(50% + 22px); width: calc(100% - 36px); height: 1.5px; background: var(--line-strong); }
-.flow b {
-  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--surface); border: 1.5px solid var(--line-strong);
-  font-family: var(--font-head); font-size: 14px; color: var(--ink);
-}
-.welcome .linkish { display: flex; margin: 20px auto 0; }
+/* รายการที่ระบบไม่บันทึก (แผ่นจากปุ่ม "ไม่ระบุตัวตน") */
+.nolist { list-style: none; margin: 16px 0 18px; padding: 6px 16px; border-radius: var(--radius-lg); background: var(--primary-tint); border: 1px solid var(--primary-soft); }
+.nolist li { display: flex; align-items: center; gap: 12px; padding: 13px 0; font-size: 16.5px; font-weight: 600; color: var(--ink); }
+.nolist li + li { border-top: 1px solid var(--primary-soft); }
+.nolist svg { width: 18px; height: 18px; flex: none; padding: 4px; border-radius: 50%; box-sizing: content-box; stroke-width: 2.8; color: var(--primary-ink); background: var(--primary); }
 
 /* แถบขั้นตอนแบบมีชื่อ */
 .progress { padding: 18px 20px 0; }
@@ -497,3 +456,6 @@ body.form-page { display: flex; flex-direction: column; min-height: 100vh; min-h
 .src-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 600; }
 .src-link svg { width: 18px; height: 18px; }
 .done-list { margin-top: 22px; }
+
+/* หน้าแรกมีเนื้อหาน้อย: จัดกึ่งกลางแนวตั้ง */
+.screen:has(> .welcome) { display: flex; flex-direction: column; justify-content: center; }
