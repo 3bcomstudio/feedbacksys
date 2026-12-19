@@ -77,14 +77,37 @@
   const svg = (name, extra = '') =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${P[name] || P.chat}</svg>`;
 
+  // ตราโล่หน้าแรก — แอนิเมชันทั้งหมดอยู่ใน app.css (ปิดอัตโนมัติเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว)
   const HERO = `
-  <svg class="emblem" viewBox="0 0 120 120" aria-hidden="true">
-    <circle class="em-ring" cx="60" cy="60" r="57"/>
-    <circle class="em-disc" cx="60" cy="60" r="49"/>
-    <circle class="em-inner" cx="60" cy="60" r="43"/>
-    <g transform="translate(36 34) scale(2)">
-      <path class="em-shield" d="M12 3 4.5 6v5.5c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6L12 3z"/>
-      <path class="em-check" d="m9 12 2.2 2.2L15.5 10"/>
+  <svg class="emblem" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <radialGradient id="emDisc" cx="38%" cy="30%" r="80%">
+        <stop class="em-disc-hi" offset="0"/>
+        <stop class="em-disc-lo" offset="1"/>
+      </radialGradient>
+      <linearGradient id="emShine" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity=".16"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <clipPath id="emClip"><circle cx="100" cy="100" r="58"/></clipPath>
+    </defs>
+    <circle class="em-wave" cx="100" cy="100" r="58"/>
+    <circle class="em-wave em-wave2" cx="100" cy="100" r="58"/>
+    <circle class="em-ring" cx="100" cy="100" r="72"/>
+    <g class="em-orbit">
+      <circle cx="100" cy="28" r="3.2"/><circle cx="172" cy="100" r="2.2"/>
+      <circle cx="100" cy="172" r="3.2"/><circle cx="28" cy="100" r="2.2"/>
+    </g>
+    <g class="em-core">
+      <circle class="em-disc" cx="100" cy="100" r="58"/>
+      <circle class="em-inner" cx="100" cy="100" r="51" pathLength="100"/>
+      <g clip-path="url(#emClip)"><rect class="em-shine" x="-70" y="20" width="56" height="160" fill="url(#emShine)"/></g>
+      <g transform="translate(61.6 61.6) scale(3.2)">
+        <path class="em-shield-fill" d="M12 3 4.5 6v5.5c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6L12 3z"/>
+        <path class="em-shield" pathLength="100" d="M12 3 4.5 6v5.5c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6L12 3z"/>
+        <path class="em-check" pathLength="100" d="m9 12 2.2 2.2L15.5 10"/>
+      </g>
     </g>
   </svg>`;
 
