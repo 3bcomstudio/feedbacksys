@@ -18,7 +18,11 @@
   let played = false;
 
   const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-  sound.innerHTML = ICON_ON;
+  const ICO = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  sound.innerHTML = ICON_ON + '<span>เสียง</span>';
+  enter.innerHTML = `เข้าใช้งาน <svg ${ICO}><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+  document.getElementById('splashNote').innerHTML =
+    `<svg ${ICO}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> ไม่ต้องระบุตัวตน · ไม่ต้องเข้าสู่ระบบ`;
 
   function play() {
     try { audio.currentTime = 0; } catch (_) { /* ignore */ }

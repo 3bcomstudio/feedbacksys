@@ -41,16 +41,19 @@
 
   <!-- หน้าต้อนรับ: แสดงทุกครั้งที่เปิดหน้า (ไม่จดจำในเครื่อง เพื่อไม่ให้ผู้อื่นรู้ว่าเคยใช้งาน) -->
   <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splashTitle" hidden>
+    <button class="splash-sound" id="splashSound" type="button" aria-label="เล่นเสียงต้อนรับ"></button>
     <div class="splash-card">
-      <div class="splash-art">
-        <img src="assets/welcome.gif?v=2" width="480" height="360" alt="การ์ตูนทหารม้าไทยแสดงความเคารพ">
-        <button class="splash-sound" id="splashSound" type="button" aria-label="เล่นเสียงต้อนรับ"></button>
+      <div class="splash-stage" aria-hidden="true">
+        <span class="splash-glow"></span>
+        <span class="splash-ring"></span>
+        <img src="assets/cavalry.svg?v=3" width="600" height="540" alt="">
       </div>
-      <p class="splash-kicker">กล่องรับฟัง</p>
+      <p class="splash-crest">กล่องรับฟัง</p>
       <h1 class="splash-title" id="splashTitle">ยินดีต้อนรับ</h1>
       <p class="splash-sub">สู่ระบบร้องเรียน และข้อเสนอแนะ</p>
-      <button class="splash-enter" id="splashEnter" type="button">เข้าใช้งาน</button>
-      <p class="splash-hint" id="splashHint" hidden>แตะปุ่มลำโพงเพื่อฟังเสียงต้อนรับ</p>
+      <button class="splash-enter" id="splashEnter" type="button"></button>
+      <p class="splash-note" id="splashNote"></p>
+      <p class="splash-hint" id="splashHint" hidden>แตะ "เสียง" มุมขวาบนเพื่อฟังคำต้อนรับ</p>
     </div>
   </div>
 
