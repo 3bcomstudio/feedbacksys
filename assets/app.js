@@ -393,7 +393,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div class="sheet-ic">${svg('user')}</div>
-        <h2 id="sheetTitle">ระบบไม่บันทึก</h2>
+        <h2 id="sheetTitle">รายละเอียดของระบบ</h2>
         <button type="button" class="icon-btn" data-action="closeSheet" aria-label="ปิด">${svg('x')}</button>
       </div>
       <ul class="nolist">${NOT_RECORDED.map((x) => `<li>${svg('x')}<span>${x}</span></li>`).join('')}</ul>
